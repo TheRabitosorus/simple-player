@@ -1938,6 +1938,41 @@
           .then(function(){ ub.disabled = false; });
       });
     })();
+    (function(){
+      var fb = document.getElementById('fixSoundBtn'), fn = document.getElementById('fixSoundNote');
+      if (!fb || !fn) return;
+      if (!(window.simplePlayer && window.simplePlayer.audioFix)) { fb.disabled = true; fn.textContent = 'Only works in the real Windows app.'; return; }
+      fb.addEventListener('click', async function(){
+        fb.disabled = true; var lines = [];
+        var say = function(t){ if (t) lines.push(t); fn.textContent = lines.join(' '); };
+        try {
+          fn.textContent = 'Checking Windows sound…';
+          var a = await window.simplePlayer.audioFix();
+          if (!a) say('Could not read the Windows volume.');
+          else if (a.wasMuted) say('Windows was muted: unmuted.');
+          else if (a.raised) say('Windows volume was at 0: set to 30%.');
+          else say('Windows volume is ' + a.volume + '%, not muted.');
+          if (!ghostLoaded) { ghostSettings = await window.simplePlayer.ghostGetSettings(); ghostLoaded = true; }
+          if (ghostSettings && ghostSettings.enabled && useRealPlayback) {
+            say('Restarting Spotify…');
+            await window.simplePlayer.ghostRestart(true);
+            var id = await ensureLocalDevice();
+            if (id) {
+              await spotifyApi('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [id], play: false }) }).catch(function(){});
+              var dv = await findLocalDevice();
+              if (dv && typeof dv.volume_percent === 'number' && dv.volume_percent < 5) {
+                await spotifyApi('/me/player/volume?volume_percent=50&device_id=' + encodeURIComponent(id), { method: 'PUT' }).catch(function(){});
+                say('Spotify volume was at ' + dv.volume_percent + '%: set to 50%.');
+              }
+              say('Spotify restarted. Press Play.');
+            } else say('Spotify did not start.');
+          }
+        } catch (err) { say('Something went wrong. Try again, or restart Simple Player.'); }
+        fb.disabled = false;
+      });
+    })();
+    var tourBtn = document.getElementById('showTourBtn');
+    if (tourBtn) tourBtn.addEventListener('click', function(){ if (window.SimpleTour) window.SimpleTour.start(); });
     var btn = document.getElementById('openLogBtn');
     if (!btn) return;
     if (!(window.simplePlayer && window.simplePlayer.openLog)) { btn.disabled = true; return; }

@@ -4,7 +4,7 @@
      loads fonts/cover art over https; no remote scripts. Inline script/style
      (style attributes) are still needed; scripts are external files only (app.js). media-src file: is
      for the local music files of the "Local" tab, played straight from disk. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data: https:; media-src file:; connect-src https://api.spotify.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; media-src file:; connect-src https://api.spotify.com; base-uri 'none'; form-action 'none'">
 <title>Simple Player</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="styles.css">
@@ -231,6 +231,23 @@
         </div>
 
         <div class="lib-section">
+          <h3>Welcome tour</h3>
+          <p class="settings-desc">A short presentation of everything Simple Player can do.</p>
+          <div class="pill-group">
+            <button class="pill" id="showTourBtn">Show the tour</button>
+          </div>
+        </div>
+
+        <div class="lib-section">
+          <h3>Sound</h3>
+          <p class="settings-desc">No sound although the music seems to play? This unmutes Windows if needed, restarts the hidden Spotify and selects it again.</p>
+          <div class="pill-group">
+            <button class="pill" id="fixSoundBtn">Fix no sound</button>
+          </div>
+          <p class="settings-note" id="fixSoundNote"></p>
+        </div>
+
+        <div class="lib-section">
           <h3>Diagnostics</h3>
           <p class="settings-desc">If something doesn't work (updates, Spotify not starting...), the log file shows what happened. Send it along when asking for help.</p>
           <div class="pill-group">
@@ -284,4 +301,5 @@
 
 </div>
 
+<script src="tour.js"></script>
 <script src="app.js"></script>

@@ -6,6 +6,8 @@ exports.launch = async () => chromium.launch({ executablePath: CHROME, args: ['-
 exports.FILE = require('url').pathToFileURL(path.join(__dirname, '..', 'src', 'renderer', 'index.html')).href;
 exports.open = async (b, w, h, opts = {}) => {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: !!opts.touch });
+  // A fresh browser profile would show the welcome tour over everything: mark it as already seen.
+  if (!opts.tour) await ctx.addInitScript(() => { try { localStorage.setItem('sp_tour', 'done'); } catch (e) {} });
   const page = await ctx.newPage();
   page.errs = []; page.on('pageerror', e => page.errs.push(e.message));
   await page.route(/fonts\.g/, r => r.abort());

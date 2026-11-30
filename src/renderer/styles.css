@@ -570,3 +570,25 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');}
 *::-webkit-scrollbar{width:8px;}
 *::-webkit-scrollbar-thumb{background:var(--bg-elev-2);border-radius:4px;}
+
+/* Welcome tour (see tour.js) */
+#tour{position:absolute;inset:0;z-index:150;background:#0a0c0c;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:56px 22px 22px;opacity:0;transition:opacity .25s ease;}
+#tour.show{opacity:1;}
+#tour .tour-skip{position:absolute;top:14px;right:16px;padding:10px 18px;border-radius:20px;background:var(--bg-elev);border:1px solid var(--border);
+  color:var(--fg-dim);font-size:14px;font-weight:700;}
+#tour .tour-skip:hover{background:var(--bg-elev-2);color:var(--fg);}
+#tour .tour-card{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;align-items:center;min-height:0;}
+#tour .tour-body{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;opacity:0;transform:translateX(var(--tour-from,0));
+  transition:opacity .28s ease,transform .28s ease;}
+#tour .tour-body.in{opacity:1;transform:none;}
+#tour .tour-imgwrap{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;}
+#tour .tour-img{max-width:100%;max-height:100%;object-fit:contain;border-radius:18px;box-shadow:0 16px 48px -12px rgba(0,0,0,.8);user-select:none;-webkit-user-drag:none;}
+#tour .tour-title{margin:18px 0 8px;font-family:var(--display-font);font-size:26px;font-weight:600;text-align:center;color:var(--fg);}
+#tour .tour-text{margin:0;font-size:15px;line-height:1.5;text-align:center;color:var(--fg-dim);max-width:480px;min-height:5.2em;}
+#tour .tour-dots{display:flex;gap:7px;margin:14px 0;}
+#tour .tour-dot{width:7px;height:7px;border-radius:50%;background:var(--fg-faint);transition:background .2s,transform .2s;}
+#tour .tour-dot.on{background:var(--accent);transform:scale(1.35);}
+#tour .tour-nav{display:flex;gap:12px;width:100%;justify-content:space-between;}
+#tour .tour-nav button{flex:1;padding:15px 20px;border-radius:16px;font-size:16px;font-weight:700;border:1px solid var(--border);background:var(--bg-elev);color:var(--fg);}
+#tour .tour-nav .tour-next{background:var(--accent);border-color:var(--accent);color:#06130d;}

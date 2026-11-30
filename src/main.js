@@ -602,6 +602,8 @@ public class SPAudio {
     return epv;
   }
   public static int Get() { float v = -1; Marshal.ThrowExceptionForHR(Vol().GetMasterVolumeLevelScalar(out v)); return (int)Math.Round(v * 100); }
+  public static bool Muted() { bool m = false; Marshal.ThrowExceptionForHR(Vol().GetMute(out m)); return m; }
+  public static void Unmute() { Vol().SetMute(false, Guid.Empty); }
   public static void Set(int percent) {
     var e = Vol();
     e.SetMasterVolumeLevelScalar(percent / 100f, Guid.Empty);
@@ -614,12 +616,15 @@ while (($line = [Console]::In.ReadLine()) -ne $null) {
   try {
     if ($line -eq 'get') { [Console]::Out.WriteLine('V ' + [SPAudio]::Get()) }
     elseif ($line -like 'set *') { [SPAudio]::Set([int]$line.Substring(4)) }
-  } catch { if ($line -eq 'get') { [Console]::Out.WriteLine('E ' + $_.Exception.Message) } }
+    elseif ($line -eq 'status') { [Console]::Out.WriteLine('S ' + [SPAudio]::Get() + ' ' + ([int][SPAudio]::Muted())) }
+    elseif ($line -eq 'unmute') { [SPAudio]::Unmute() }
+  } catch { if ($line -eq 'get') { [Console]::Out.WriteLine('E ' + $_.Exception.Message) } if ($line -eq 'status') { [Console]::Out.WriteLine('S -1 0') } }
 }
 `;
 
 let volHelper = null;
 let volGetWaiters = []; // resolvers waiting for the next "V n" line
+let volStatusWaiters = []; // resolvers waiting for the next "S volume muted" line
 
 function startVolumeHelper() {
   if (volHelper || process.platform !== 'win32') return volHelper;
@@ -635,7 +640,11 @@ function startVolumeHelper() {
     while ((nl = buffer.indexOf('\n')) !== -1) {
       const line = buffer.slice(0, nl).trim();
       buffer = buffer.slice(nl + 1);
-      if (line.startsWith('V ')) {
+      if (line.startsWith('S ')) {
+        const waiter = volStatusWaiters.shift();
+        const parts = line.split(' ');
+        if (waiter) waiter({ volume: parseInt(parts[1], 10), muted: parts[2] === '1' });
+      } else if (line.startsWith('V ')) {
         const waiter = volGetWaiters.shift();
         if (waiter) waiter(parseInt(line.slice(2), 10));
       } else if (line.startsWith('E ')) {
@@ -649,6 +658,7 @@ function startVolumeHelper() {
   child.on('exit', () => {
     volHelper = null;
     volGetWaiters.splice(0).forEach((w) => w(null));
+    volStatusWaiters.splice(0).forEach((w) => w(null));
   });
   volHelper = child;
   return child;
@@ -665,6 +675,25 @@ ipcMain.handle('volume:get', () => new Promise((resolve) => {
   const timer = setTimeout(() => resolve(null), 8000); // first call compiles the helper: allow time
   volGetWaiters.push((v) => { clearTimeout(timer); resolve(Number.isFinite(v) ? v : null); });
   h.stdin.write('get\n');
+}));
+// "Fix no sound": Windows' own volume can be muted or at 0 without the app's bar showing it (while
+// connected, the bar drives Spotify's volume, not Windows'). Reports what it found and fixes it.
+ipcMain.handle('audio:fix', () => new Promise((resolve) => {
+  const h = startVolumeHelper();
+  if (!h) return resolve(null);
+  const timer = setTimeout(() => resolve(null), 10000);
+  volStatusWaiters.push((st) => {
+    clearTimeout(timer);
+    if (!st || st.volume < 0) return resolve(null);
+    const out = { volume: st.volume, wasMuted: st.muted, raised: false };
+    try {
+      if (st.muted) h.stdin.write('unmute\n');
+      if (st.volume < 5) { h.stdin.write('set 30\n'); out.raised = true; out.volume = 30; }
+    } catch (err) {}
+    log.info('audio:fix', JSON.stringify(out));
+    resolve(out);
+  });
+  h.stdin.write('status\n');
 }));
 ipcMain.handle('volume:set', (event, percent) => {
   const n = Math.round(Number(percent));
@@ -845,10 +874,10 @@ ipcMain.handle('ghost:no-active-device', () => {
 // The hidden Spotify is running but never shows up as a playback device (it got stuck, or was left
 // half-closed by hand): close OUR copy and start a clean one. Never touches a Spotify we did not start.
 let ghostRestartAt = 0;
-ipcMain.handle('ghost:restart', async () => {
+ipcMain.handle('ghost:restart', async (event, force) => {
   if (!store.get('ghostSpotifyEnabled') || process.platform !== 'win32') return false;
   if (!ghostLaunched && !store.get('ghostOwned')) return false;
-  if (Date.now() - ghostRestartAt < 30000) return false; // at most once every 30 s
+  if (!force && Date.now() - ghostRestartAt < 30000) return false; // at most once every 30 s (unless asked by hand)
   ghostRestartAt = Date.now();
   log.info('ghost: no playback device, restarting our Spotify');
   try { if (hiderProc) hiderProc.kill(); } catch (err) {}

@@ -2,6 +2,18 @@
 
 Ce fichier résume ce qui change à chaque fois que je te donne une nouvelle version à envoyer sur GitHub.
 
+## 1.23.1
+
+- **Réglages → Sound → « Fix no sound »** : outil de dépannage quand la musique semble jouer sans aucun son. Il lit le volume de Windows (et le remet si Windows est en sourdine ou à 0, ce que la barre de l'app ne montre pas quand elle est connectée à Spotify), redémarre le Spotify caché, le re-sélectionne comme appareil de lecture, et remonte son volume s'il est à 0. Il affiche ce qu'il a trouvé.
+- Cause réelle du bug rapporté (plus de son après l'ajout à une playlist, même après redémarrage) **non identifiée** : l'ajout à une playlist ne touche à aucun réglage audio dans le code ; je n'ai pas pu reproduire le problème sans ta machine. Les pistes les plus probables sont un Windows en sourdine / sortie audio changée, ou un Spotify caché bloqué. Le journal (Réglages → Diagnostics) peut aider si ça revient. Non testé sur un vrai Windows.
+
+## 1.23.0
+
+- **Présentation de bienvenue** (nouvelle fonctionnalité) : à la toute première installation, un carrousel de 14 pages présente le logiciel, avec de vraies captures de l'app où la partie expliquée est surlignée. Une page entière récapitule **tous les gestes tactiles** (écran normal : toucher la pochette, balayer, barre de progression, barre de volume ; mode immersif : glisser la pochette haut/bas = volume, de côté = avance/recul rapide puis changement de piste, toucher le côté droit = volume, double-tap ou balayage vers le haut = quitter). Bouton **Skip** en haut à droite sur chaque page (et balayage gauche/droite, touche Échap).
+- Jamais montrée aux installations existantes (mise à jour) : seulement quand l'app démarre sans aucune donnée. Rejouable à tout moment dans Réglages → Welcome tour → « Show the tour ».
+- Règle d'entretien : le contenu est dans `src/renderer/tour.js` et `src/renderer/tour/` ; à mettre à jour uniquement quand une version ajoute une vraie nouvelle fonctionnalité (pas pour les corrections).
+- Nouveau test automatique de la présentation (affichage, images, skip, rejouer, installation existante).
+
 ## 1.22.7
 
 - **Pochette de démarrage** : au lancement, la pochette affiche le logo Simple Player (casque + play, fond sombre avec lueur verte) au lieu de l'image générée de base. Dès que la vraie pochette est connue et chargée, un fondu d'environ 0,7 s passe du logo à la pochette. Si rien n'est chargé (aucun morceau), le logo reste affiché. Mode local : fondu vers la pochette générée, puis la vraie quand elle arrive. Vérifié dans le navigateur de test ; pas sur un vrai Windows connecté à Spotify.

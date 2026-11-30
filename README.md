@@ -15,6 +15,7 @@ simple-player/
 │       ├── index.html      → Structure HTML de l'interface
 │       ├── styles.css      → Tout le style
 │       ├── app.js          → Toute la logique de l'interface (lecteur, bibliothèque, recherche, réglages, gestes)
+│       ├── tour.js           → Présentation de bienvenue (première installation) ; images dans tour/ — à mettre à jour seulement pour les NOUVELLES fonctionnalités
 │       └── fonts/          → Polices embarquées (licences SIL OFL incluses)
 ├── tests/                  → Tests de l'interface (Chrome headless) : `cd tests && npm install && npm test`
 ├── build/
