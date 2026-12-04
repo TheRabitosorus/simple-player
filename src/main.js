@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, dialog, screen, shell } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, dialog, screen, shell, clipboard } = require('electron');
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
@@ -1016,6 +1016,42 @@ app.on('before-quit', (event) => {
 
 process.on('uncaughtException', (err) => log.error('uncaughtException', err));
 process.on('unhandledRejection', (err) => log.error('unhandledRejection', err));
+
+// --- Feedback -------------------------------------------------------------------
+// No server and no password in the app: "Send" opens the user's own email app with the message
+// already written (To / Subject / Body). The text is also copied to the clipboard as a fallback for
+// computers without an email app, and when the message is too long for a mailto: link.
+const FEEDBACK_TO = 'rabitosorus@gmail.com';
+const FEEDBACK_KINDS = { idea: 'Idea', problem: 'Problem', other: 'Other' };
+function buildFeedbackText(p) {
+  const kind = FEEDBACK_KINDS[p && p.kind] || 'Other';
+  const message = String((p && p.message) || '').trim().slice(0, 5000);
+  const email = String((p && p.email) || '').trim().slice(0, 200);
+  const lines = [message];
+  if (email) lines.push('', 'Reply to: ' + email);
+  if (p && p.includeInfo) lines.push('', '---', 'Simple Player ' + app.getVersion() + ' | Windows ' + os.release() + ' | ' + os.arch());
+  return { kind, message, subject: '[Simple Player ' + app.getVersion() + '] ' + kind, body: lines.join('\n') };
+}
+ipcMain.handle('feedback:send', async (event, payload) => {
+  const f = buildFeedbackText(payload);
+  if (!f.message) return { ok: false, reason: 'empty' };
+  let body = f.body, tooLong = false;
+  const make = (b) => 'mailto:' + FEEDBACK_TO + '?subject=' + encodeURIComponent(f.subject) + '&body=' + encodeURIComponent(b);
+  if (make(body).length > 1800) {
+    tooLong = true;
+    body = body.slice(0, 600) + '\n\n[Message too long for this link: the full text is on your clipboard, paste it here.]';
+    clipboard.writeText(f.subject + '\n\n' + f.body);
+  }
+  try { await shell.openExternal(make(body)); }
+  catch (err) { log.warn('feedback: could not open the email app', err); clipboard.writeText(f.subject + '\n\n' + f.body); return { ok: false, reason: 'no-mail-app', to: FEEDBACK_TO }; }
+  log.info('feedback: email app opened');
+  return { ok: true, tooLong, to: FEEDBACK_TO };
+});
+ipcMain.handle('feedback:copy', (event, payload) => {
+  const f = buildFeedbackText(payload);
+  clipboard.writeText('To: ' + FEEDBACK_TO + '\nSubject: ' + f.subject + '\n\n' + f.body);
+  return FEEDBACK_TO;
+});
 
 ipcMain.handle('log:open', async () => {
   const p = log.path();

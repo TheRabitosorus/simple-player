@@ -51,6 +51,8 @@ contextBridge.exposeInMainWorld('simplePlayer', {
   onUpdateReady: (callback) => ipcRenderer.on('update:ready', (event, version) => callback(version)),
   installUpdate: () => ipcRenderer.invoke('update:install'),
   checkForUpdate: () => ipcRenderer.invoke('update:check'),
+  sendFeedback: (p) => ipcRenderer.invoke('feedback:send', p),
+  copyFeedback: (p) => ipcRenderer.invoke('feedback:copy', p),
   getAppVersion: () => ipcRenderer.invoke('update:version'),
 
   setFullScreen: (value) => ipcRenderer.invoke('window:set-fullscreen', value),

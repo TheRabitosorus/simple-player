@@ -1971,6 +1971,64 @@
         fb.disabled = false;
       });
     })();
+    (function(){
+      var open = document.getElementById('feedbackBtn');
+      if (!open) return;
+      open.addEventListener('click', function(){
+        if (document.getElementById('feedbackBackdrop')) return;
+        var kind = 'idea';
+        var back = document.createElement('div');
+        back.id = 'feedbackBackdrop';
+        back.innerHTML =
+          '<div id="feedbackBox" role="dialog" aria-label="Send feedback">' +
+            '<h4>Send feedback</h4>' +
+            '<div class="fb-kinds">' +
+              '<button type="button" class="fb-kind on" data-k="idea">Idea</button>' +
+              '<button type="button" class="fb-kind" data-k="problem">Problem</button>' +
+              '<button type="button" class="fb-kind" data-k="other">Other</button>' +
+            '</div>' +
+            '<textarea id="fbMessage" rows="6" maxlength="5000" placeholder="What would you like to tell us?"></textarea>' +
+            '<input id="fbEmail" type="email" maxlength="200" placeholder="Your email (optional, only if you want a reply)">' +
+            '<label class="fb-check"><input id="fbInfo" type="checkbox" checked> Include the app version and Windows version</label>' +
+            '<p class="fb-note" id="fbNote"></p>' +
+            '<div class="dlg-actions">' +
+              '<button type="button" class="later" id="fbCancel">Close</button>' +
+              '<button type="button" id="fbCopy">Copy text</button>' +
+              '<button type="button" class="primary" id="fbSend">Send</button>' +
+            '</div>' +
+          '</div>';
+        $app.appendChild(back);
+        var msg = back.querySelector('#fbMessage'), note = back.querySelector('#fbNote');
+        var payload = function(){ return { kind: kind, message: msg.value, email: back.querySelector('#fbEmail').value, includeInfo: back.querySelector('#fbInfo').checked }; };
+        var close = function(){ back.remove(); };
+        Array.prototype.forEach.call(back.querySelectorAll('.fb-kind'), function(b){
+          b.addEventListener('click', function(){
+            kind = b.getAttribute('data-k');
+            Array.prototype.forEach.call(back.querySelectorAll('.fb-kind'), function(x){ x.classList.toggle('on', x === b); });
+          });
+        });
+        back.addEventListener('click', function(e){ if (e.target === back) close(); });
+        back.addEventListener('keydown', function(e){ if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+        back.querySelector('#fbCancel').addEventListener('click', close);
+        var hasApi = !!(window.simplePlayer && window.simplePlayer.sendFeedback);
+        back.querySelector('#fbCopy').addEventListener('click', function(){
+          if (!msg.value.trim()) { note.textContent = 'Write your message first.'; return; }
+          if (!hasApi) { note.textContent = 'Only works in the real Windows app.'; return; }
+          window.simplePlayer.copyFeedback(payload()).then(function(to){ note.textContent = 'Copied. Paste it in an email to ' + to + '.'; });
+        });
+        back.querySelector('#fbSend').addEventListener('click', function(){
+          if (!msg.value.trim()) { note.textContent = 'Write your message first.'; msg.focus(); return; }
+          if (!hasApi) { note.textContent = 'Only works in the real Windows app.'; return; }
+          note.textContent = 'Opening your email app…';
+          window.simplePlayer.sendFeedback(payload()).then(function(r){
+            if (r && r.ok) note.textContent = (r.tooLong ? 'Your email app opened; the message was long, so paste it from the clipboard. ' : 'Your email app opened with the message ready: press Send there. ') + 'Nothing is sent until you do.';
+            else if (r && r.reason === 'empty') note.textContent = 'Write your message first.';
+            else note.textContent = 'No email app found. The text is copied: paste it in an email to ' + (r && r.to || 'rabitosorus@gmail.com') + '.';
+          }).catch(function(){ note.textContent = 'Something went wrong. Use “Copy text” instead.'; });
+        });
+        setTimeout(function(){ msg.focus(); }, 50);
+      });
+    })();
     var tourBtn = document.getElementById('showTourBtn');
     if (tourBtn) tourBtn.addEventListener('click', function(){ if (window.SimpleTour) window.SimpleTour.start(); });
     var btn = document.getElementById('openLogBtn');

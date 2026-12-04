@@ -37,8 +37,10 @@
       text: 'When nothing is playing anywhere, Simple Player can start a hidden Spotify on this computer so Play always has somewhere to go. It closes together with Simple Player. It needs the Spotify desktop app, signed in.' },
     { img: '13-keys.jpg', title: 'Keyboard and tray',
       text: 'Space plays or pauses, the arrow keys change track. Closing the window keeps the music going from the tray icon; right-click it to quit.' },
-    { img: '14-ready.jpg', title: 'You’re all set',
-      text: 'Open Settings and connect your Spotify Premium account to begin. Simple Player updates itself from GitHub (Settings → Updates can check right now). You can replay this tour from Settings at any time.' }
+    { img: '14-feedback.jpg', title: 'Tell us what you think',
+      text: 'Got an idea, or something that does not work? Settings \u2192 Feedback opens a short form: pick Idea, Problem or Other, write your message, and Send. It opens your email app with the message ready for the developer; nothing is sent until you press Send there.' },
+    { img: '15-ready.jpg', title: 'You’re all set',
+      text: 'Open Settings and connect your Spotify Premium account to begin. Simple Player updates itself from GitHub (Settings → Updates can check right now). Feedback and this tour are always one tap away in Settings.' }
   ];
 
   var root = null, idx = 0;

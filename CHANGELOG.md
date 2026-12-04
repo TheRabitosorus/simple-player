@@ -2,6 +2,12 @@
 
 Ce fichier résume ce qui change à chaque fois que je te donne une nouvelle version à envoyer sur GitHub.
 
+## 1.24.0
+
+- **Réglages → Feedback → « Send feedback »** (nouvelle fonctionnalité) : petit formulaire (Idea / Problem / Other, message, e-mail optionnel pour recevoir une réponse, case pour joindre la version de l'app et de Windows). « Send » ouvre le logiciel de courrier de l'utilisateur avec le message déjà écrit à rabitosorus@gmail.com ; rien n'est envoyé tant qu'il n'appuie pas sur Envoyer dans son logiciel. Pas de serveur ni de mot de passe dans l'app. Si aucun logiciel de courrier n'est installé, ou si le message est trop long pour un lien, le texte est copié dans le presse-papiers (bouton « Copy text » aussi). Limite à connaître : un envoi 100 % automatique, sans passer par le courrier de l'utilisateur, demanderait un petit service en ligne (par ex. un formulaire hébergé) qui n'est pas en place.
+- **Présentation de bienvenue** : nouvelle page qui présente le formulaire de feedback ; la dernière page le rappelle.
+- Nouveau test automatique du formulaire. Non testé sur un vrai Windows (ouverture du logiciel de courrier).
+
 ## 1.23.1
 
 - **Réglages → Sound → « Fix no sound »** : outil de dépannage quand la musique semble jouer sans aucun son. Il lit le volume de Windows (et le remet si Windows est en sourdine ou à 0, ce que la barre de l'app ne montre pas quand elle est connectée à Spotify), redémarre le Spotify caché, le re-sélectionne comme appareil de lecture, et remonte son volume s'il est à 0. Il affiche ce qu'il a trouvé.
