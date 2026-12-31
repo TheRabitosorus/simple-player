@@ -1,0 +1,15 @@
+# Watches Electron (the engine embedded in the app) and the auto-updater.
+# When a new version is published, GitHub opens a pull request and sends an e-mail.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    allow:
+      - dependency-name: "electron"
+      - dependency-name: "electron-updater"
+    labels:
+      - "dependencies"

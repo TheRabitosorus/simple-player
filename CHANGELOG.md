@@ -2,6 +2,22 @@
 
 Ce fichier résume ce qui change à chaque fois que je te donne une nouvelle version à envoyer sur GitHub.
 
+## 1.25.1
+
+- **Surveillance d'Electron** : ajout de `.github/dependabot.yml`. Chaque lundi, GitHub vérifie s'il existe une nouvelle version d'Electron ou d'electron-updater ; si oui, il ouvre tout seul une proposition de mise à jour (pull request) et envoie un e-mail. Rien n'est appliqué sans toi : tu me dis de la tester et de la livrer, ou tu l'acceptes dans GitHub. Une nouvelle version majeure d'Electron est toujours testée avant livraison.
+- Rien ne change dans l'app elle-même. Non vérifié : le déclenchement réel de Dependabot (il dépend des réglages de ton dépôt GitHub, voir explication dans la réponse).
+
+## 1.25.0
+
+Version consacrée à la **sécurité**. Audit complet : aucune clé ni mot de passe dans le code ni dans l'historique GitHub, et l'app ne contient aucune clé Claude/Anthropic. Le seul identifiant présent (Spotify CLIENT_ID) est public par conception.
+
+- **Electron 33 → 45** (moteur de l'app) : la version 33 n'était plus mise à jour et avait de nombreuses failles connues. Mise à jour d'electron-updater en même temps.
+- **Jeton Spotify** : il est chiffré par Windows (DPAPI). Si le chiffrement n'est pas disponible, il n'est plus jamais écrit en clair sur le disque (il reste en mémoire seulement). Un ancien jeton en clair éventuel est effacé.
+- **Permissions** : caméra, micro, notifications, USB, etc. sont toutes refusées (l'app n'en a pas besoin). Intégration de pages externes (webview) et navigation dans des cadres bloquées.
+- **Messages internes** : le processus principal n'accepte plus que les appels venant de la fenêtre locale de l'app.
+- Vérifié : l'app démarre sur Electron 45 sous Linux (xvfb) et les 10 tests automatiques passent. **Non vérifié sur un vrai Windows** (démarrage, mise à jour automatique, fantôme Spotify) : à surveiller après l'installation.
+- Pas modifié : outils de build (electron-builder 25, utilisés seulement sur GitHub, pas livrés dans l'app) ; un avertissement mineur (semver) reste sur electron-updater, sans impact réel.
+
 ## 1.24.0
 
 - **Réglages → Feedback → « Send feedback »** (nouvelle fonctionnalité) : petit formulaire (Idea / Problem / Other, message, e-mail optionnel pour recevoir une réponse, case pour joindre la version de l'app et de Windows). « Send » ouvre le logiciel de courrier de l'utilisateur avec le message déjà écrit à rabitosorus@gmail.com ; rien n'est envoyé tant qu'il n'appuie pas sur Envoyer dans son logiciel. Pas de serveur ni de mot de passe dans l'app. Si aucun logiciel de courrier n'est installé, ou si le message est trop long pour un lien, le texte est copié dans le presse-papiers (bouton « Copy text » aussi). Limite à connaître : un envoi 100 % automatique, sans passer par le courrier de l'utilisateur, demanderait un petit service en ligne (par ex. un formulaire hébergé) qui n'est pas en place.

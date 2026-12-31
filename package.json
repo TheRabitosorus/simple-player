@@ -1,6 +1,6 @@
 {
   "name": "simple-player",
-  "version": "1.24.0",
+  "version": "1.25.1",
   "description": "Minimalist Spotify and local files (MP3, FLAC) player for Windows - big buttons, touch, swipe",
   "main": "src/main.js",
   "author": "Julien",
@@ -10,12 +10,12 @@
     "dist": "electron-builder --win"
   },
   "devDependencies": {
-    "electron": "^33.0.0",
+    "electron": "^45.8.2",
     "electron-builder": "^25.1.8"
   },
   "dependencies": {
     "electron-store": "^8.2.0",
-    "electron-updater": "^6.3.9"
+    "electron-updater": "^6.8.11"
   },
   "build": {
     "appId": "com.julien.simpleplayer",

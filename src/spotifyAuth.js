@@ -77,9 +77,11 @@ function saveRefreshToken(refreshToken) {
     const encrypted = safeStorage.encryptString(refreshToken);
     store.set('refreshTokenEncrypted', encrypted.toString('base64'));
   } else {
-    // Extremely unlikely on Windows, but avoid losing the token silently.
-    store.set('refreshTokenPlain', refreshToken);
+    // Extremely unlikely on Windows. Never write the token in clear text: it stays in memory only
+    // (the user will simply have to sign in again next time).
+    store.delete('refreshTokenEncrypted');
   }
+  store.delete('refreshTokenPlain'); // leftover of an older version
 }
 
 function loadRefreshToken() {
@@ -91,7 +93,7 @@ function loadRefreshToken() {
       return null;
     }
   }
-  return store.get('refreshTokenPlain') || null;
+  return null;
 }
 
 function clearStoredAuth() {

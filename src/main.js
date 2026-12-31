@@ -77,6 +77,18 @@ function setZoomFactor(factor) {
 // False while the user is typing in a text field (the search box): then
 // Space and the arrow keys must reach the field, not control playback.
 let playbackShortcutsEnabled = true;
+// Security: every message from the page goes through this check. Only our own window, showing our own
+// local file, may call the main process (nothing remote is ever loaded, but this keeps it that way
+// even if something unexpected ever ended up in a frame).
+const _ipcHandle = ipcMain.handle.bind(ipcMain);
+ipcMain.handle = (channel, listener) => _ipcHandle(channel, (event, ...args) => {
+  const frame = event.senderFrame;
+  const ok = mainWindow && !mainWindow.isDestroyed() && event.sender === mainWindow.webContents &&
+    frame && frame === event.sender.mainFrame && /^file:\/\//i.test(frame.url || '');
+  if (!ok) { log.warn('ipc: refused a call to', channel, 'from', frame && frame.url); throw new Error('Not allowed'); }
+  return listener(event, ...args);
+});
+
 ipcMain.handle('shortcuts:set-enabled', (event, enabled) => {
   playbackShortcutsEnabled = !!enabled;
   return playbackShortcutsEnabled;
@@ -158,6 +170,13 @@ function createWindow() {
     return { action: 'deny' };
   });
   mainWindow.webContents.on('will-navigate', (event) => event.preventDefault());
+  mainWindow.webContents.on('will-frame-navigate', (event) => event.preventDefault());
+  mainWindow.webContents.on('will-attach-webview', (event) => event.preventDefault());
+  // The player never needs camera, microphone, notifications, USB... : refuse every permission.
+  const ses = mainWindow.webContents.session;
+  ses.setPermissionRequestHandler((wc, permission, callback) => callback(false));
+  ses.setPermissionCheckHandler(() => false);
+  ses.setDevicePermissionHandler(() => false);
 
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   mainWindow.webContents.setZoomFactor(store.get('zoomFactor'));
